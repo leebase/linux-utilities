@@ -1,5 +1,9 @@
 # Context
 
+## Rust consulting utilities — 2026-11-02
+
+Three accepted Rust implementations are integrated under rust/: jsoncarve, pqmeta and snslice. Use make rust-tools, rust-check and explicit install-rust. Guides/manuals describe exact framing, metadata-only scope and record boundaries. Existing C behavior and sysdiff packaging remain separate. No Agent-Orch launch or employee scheduling change is part of this delivery.
+
 ## Agentwatch failed-run closeout — 2026-09-09
 
 Directed manual closeout of failed governed run `ee643f02e70a` completed the

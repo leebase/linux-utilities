@@ -1,0 +1,241 @@
+.\" Copyright (c) 2026 Lee Harrington
+.\" SPDX-License-Identifier: MIT
+.TH SNSLICE 1 "2026-11-02" "snslice 0.1.0 (Rust)" "User Commands"
+.SH NAME
+snslice \(em split CSV or NDJSON into files at complete record boundaries
+.SH SYNOPSIS
+.B snslice
+.RI [ OPTIONS ]
+.RI [ INPUT_FILE ]
+.PP
+.B snslice \-\-help
+.PP
+.B snslice \-\-version
+.SH DESCRIPTION
+The Rust
+.B snslice
+preserves input bytes and logical records while writing deterministically named
+chunk files. It uses only the Rust standard library and performs local I/O.
+At least one of
+.B \-\-bytes
+and
+.B \-\-records
+is required. Omitted input or
+.B \-
+reads standard input. Only one input operand is allowed.
+.PP
+In this repository, build the Rust implementation with
+.B make snslice\-rust
+and run
+.BR build/rust/snslice .
+The legacy C source and
+.B man/snslice.1
+are separate. Preview this Rust manual with
+.BR "man \-l man/snslice\-rust.1" .
+The explicit
+.B make install\-rust
+target installs the Rust command as
+.B snslice
+and this manual as
+.BR snslice.1 .
+.SH OPTIONS
+All long value options accept a separate value or
+.BR \-\-option=value .
+Short options require a separate value.
+.TP
+.BI "\-f, \-\-format " FORMAT
+Select
+.B ndjson
+(default) or
+.BR csv .
+.TP
+.BI "\-b, \-\-bytes " N
+Close the chunk after a complete record brings its size to at least
+.I N
+bytes. This is a threshold, not a maximum file size.
+.TP
+.BI "\-r, \-\-records " N
+Close the chunk after
+.I N
+records. When both thresholds are supplied, either one closes the chunk.
+.TP
+.BI "\-d, \-\-out\-dir " DIR
+Write into an existing directory. This option is optional and defaults to the
+current working directory.
+.TP
+.BI "\-p, \-\-prefix " PREFIX
+Use a filename prefix, default
+.BR chunk_ .
+It must be nonempty and contain neither
+.B /
+nor
+.BR .. .
+.TP
+.B \-\-
+End option processing. Use before an input filename beginning with a dash.
+.TP
+.B \-\-help
+Print usage to stdout. Must be the sole argument.
+.TP
+.B \-\-version
+Print
+.B snslice 0.1.0
+to stdout. Must be the sole argument.
+.PP
+Thresholds are positive decimal digits from 1 through 18446744073709551615.
+Signs, spaces, suffixes, zero and overflow are rejected.
+Linux path and prefix bytes need not be valid UTF-8.
+.SH RECORDS AND CHUNKS
+Thresholds are evaluated after complete records. Two four-byte records with
+.B \-\-bytes 5
+form one eight-byte chunk. Records larger than the byte threshold remain whole.
+The final short chunk completes only at successful EOF.
+.PP
+NDJSON mode ends a record at each LF, including blank lines. CRLF and arbitrary
+non-NUL bytes are preserved. Every nonempty final record requires LF.
+JSON syntax, schema and character encoding are not validated.
+.PP
+CSV mode opens a quoted field only at field start. Doubled quotes escape quotes;
+commas and LF inside quotes are data. LF outside quotes ends a record.
+After a closing quote, only quote, comma, CR, LF or EOF is accepted.
+Quotes inside an unquoted field are literal. CR alone never ends a record.
+A bare CR at field start is unquoted content, so a following quote is literal.
+Ordinary CRLF record endings are supported.
+A closed final CSV record may omit LF; an open quoted field at EOF is an error.
+.PP
+CSV mode is a framing dialect, not a full CSV validator or converter. It does
+not check column counts. Headers count as records and are not replicated into
+later chunks. No extra newline is inserted.
+.SH OUTPUT FILES
+Names start at
+.B chunk_00001.ndjson
+or
+.BR chunk_00001.csv ,
+with the selected prefix replacing
+.BR chunk_ .
+The counter has a minimum width of five digits and starts at one.
+Files use mode 0644 subject to umask. Empty input creates no chunks.
+.PP
+Creation refuses existing files, directories and symlinks without overwriting
+or removing them. This also protects an input file at an intended output name.
+There is no append or overwrite option.
+.PP
+After a successful run, concatenate only generated chunks in increasing numeric
+suffix order to reconstruct the input exactly. Lexicographic ordering agrees
+through 99999; use numeric ordering after that.
+.SH LIMITS
+Each logical record may contain at most 16777216 bytes (16 MiB), including its
+delimiter when present and quoted embedded newlines. The next byte causes
+.BR RECORD_LENGTH_LIMIT .
+NUL is rejected in both formats.
+.PP
+Input uses a fixed 65536-byte buffer. Stream, record and chunk size do not cause
+payload memory growth. Paths and arguments require memory according to their
+own lengths. Only one output chunk is active at a time.
+.SH FAILURE RECOVERY
+A normal read, framing, limit, write, flush or sync failure removes the entire
+active incomplete chunk and preserves completed chunks. Valid records already
+in the active file are removed with it. Preexisting colliding targets remain
+untouched. Each completed chunk has passed checked flush and file sync.
+.PP
+A failing run leaves a completed prefix, not a complete export. Correct the
+problem and rerun the original input into a fresh directory or with a fresh
+prefix. Names restart at one; rerunning is not automatic resume.
+.PP
+Active files are visible while being written. File presence alone does not
+prove completion. Process crashes, forced termination, allocator aborts,
+adversarial concurrent directory changes and hardware failures during cleanup
+are outside this guarantee. The directory is not synced, so checked file sync
+is not a promise of crash durability. Safe Rust file destruction cannot report
+a close-only error after successful flush and sync.
+.SH EXIT STATUS
+.TP
+.B 0
+Successful EOF, or successful sole help/version output.
+Normal splitting leaves stdout and stderr empty.
+.TP
+.B 1
+Reserved; not used by this version.
+.TP
+.B 2
+A reported usage, framing, limit, filesystem or I/O failure.
+.SH DIAGNOSTICS
+Reported failures emit a fixed printable-ASCII line to stderr:
+.B snslice: CODE: detail
+followed by LF. Input bytes and paths are omitted.
+.TP
+.B USAGE_ERROR, UNKNOWN_OPTION, INVALID_LIMIT, INVALID_FORMAT
+Invalid command line, threshold, prefix or format.
+.TP
+.B INPUT_NOT_FOUND, INPUT_IS_DIRECTORY, INPUT_READ_ERROR
+Missing input, a directory operand, or another input open/read error.
+.TP
+.B MALFORMED_NDJSON, MALFORMED_CSV, RECORD_LENGTH_LIMIT
+Invalid framing, NUL or an oversized record.
+.TP
+.B OUTPUT_DIR_ERROR, OUTPUT_COLLISION, CHUNK_OPEN_ERROR
+An invalid directory, an existing target, or another creation error.
+.TP
+.B CHUNK_WRITE_ERROR
+Output write, flush or sync error.
+.TP
+.B BROKEN_PIPE
+Information output encountered a broken stdout pipe.
+.TP
+.B OUT_OF_MEMORY
+Reserved taxonomy member. Graceful global allocation recovery is not provided.
+.SH EXAMPLES
+Build the Rust command and split an NDJSON export:
+.PP
+.RS
+.nf
+make snslice\-rust
+mkdir prepared\-json
+build/rust/snslice \-r 10000 \-d prepared\-json events.ndjson
+.fi
+.RE
+.PP
+Keep multiline CSV records intact, using either threshold:
+.PP
+.RS
+.nf
+mkdir prepared\-csv
+build/rust/snslice \-f csv \-b 67108864 \-r 50000 \e
+  \-d prepared\-csv \-p orders_ orders.csv
+.fi
+.RE
+.PP
+Read stdin explicitly:
+.PP
+.RS
+.nf
+mkdir prepared\-stdin
+build/rust/snslice \-r 10000 \-d prepared\-stdin \- < events.ndjson
+.fi
+.RE
+.PP
+Display the Rust manual without installing:
+.PP
+.RS
+.nf
+man \-l man/snslice\-rust.1
+.fi
+.RE
+.SH LIMITATIONS
+There is no compression, JSON content validation, strict CSV dialect validation,
+header replication, upload, SQL execution, automatic resume or atomic publication
+of complete chunks. Snowflake encoding, schema, load settings and header
+treatment must be checked separately. A downstream hard size cap requires a
+different export strategy because byte thresholds may be exceeded.
+.SH SEE ALSO
+.BR split (1),
+.BR jsoncarve (1),
+.BR pqmeta (1)
+.PP
+The repository guide
+.B docs/snslice-rust.md
+contains build, checking, installation and recovery details.
+.SH AUTHORS
+Lee Harrington
+.SH COPYRIGHT
+Copyright \(co 2026 Lee Harrington. MIT License.

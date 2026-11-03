@@ -1,0 +1,208 @@
+.\" Copyright (c) 2026 Lee Harrington
+.\" SPDX-License-Identifier: MIT
+.TH PQMETA 1 "2026-11-02" "pqmeta 0.1.0" "User Commands"
+.SH NAME
+pqmeta \(em inspect local Parquet physical metadata as JSON
+.SH SYNOPSIS
+.B pqmeta
+.RB [ \-\- ]
+.I FILE
+.PP
+.B pqmeta \-\-help
+.PP
+.B pqmeta \-\-version
+.SH DESCRIPTION
+.B pqmeta
+reads a named local Parquet file's header, trailer, and footer by seeking.
+It writes one deterministic JSON document describing the physical schema,
+row counts, row groups, compression declarations, sizes, and page offsets.
+It does not decode data pages or require cloud credentials.
+.PP
+Exactly one regular file is required.
+Relative and absolute paths and symlinks to regular files are accepted.
+There is no standard-input mode.
+.B pqmeta \-\- \-
+names a file literally called
+.BR \- .
+.SH OPTIONS
+.TP
+.B \-\-
+End option interpretation, permitting a dash-leading filename.
+Exactly one filename must follow.
+.TP
+.B \-\-help
+Print usage and exit with status 0.
+Must be the sole argument.
+.TP
+.B \-\-version
+Print version information and exit with status 0.
+Must be the sole argument.
+.PP
+Unknown options, missing operands, or extra operands are usage errors.
+.SH OUTPUT
+Success writes a single JSON document and one newline to standard output,
+with no standard-error output.
+The root object contains exactly
+.BR total_rows ,
+.BR schema ,
+and
+.BR row_groups .
+Arrays retain footer schema, row-group, and column order.
+The output contains no input filename or timestamps.
+.SS File fields
+.TP
+.B total_rows
+Declared file row count, checked against the sum of row-group row counts.
+.TP
+.B schema
+Array of ordered physical leaves, including nested leaves.
+.TP
+.B row_groups
+Array of ordered row groups; a zero-row file can have no row groups.
+.SS Schema fields
+Each schema entry contains
+.BR path ,
+.BR physical_type ,
+.BR max_definition_level ,
+and
+.BR max_repetition_level .
+Paths are arrays of original Unicode name segments.
+A literal dot inside a name remains inside one segment.
+Definition levels count optional/repeated steps;
+repetition levels count repeated steps.
+A required flat column has both levels zero.
+.SS Row-group and column fields
+Each row group contains
+.BR num_rows ,
+.BR total_byte_size ,
+and
+.BR columns .
+The byte size is the declared uncompressed column-data total.
+Each column contains:
+.TP
+.BR path ", " physical_type
+Column identity and storage type, checked against the corresponding schema leaf.
+.TP
+.B codec
+Declared compression codec.
+No decompression is performed.
+.TP
+.B num_values
+Declared column value count, which can differ from row count for nested/repeated data.
+.TP
+.B total_uncompressed_size
+Declared uncompressed chunk size in bytes, including page headers.
+.TP
+.B total_compressed_size
+Declared compressed chunk size in bytes, including page headers.
+.TP
+.B data_page_offset
+First data-page byte offset from the beginning of the file.
+.TP
+.B dictionary_page_offset
+Dictionary-page byte offset, or JSON null when absent.
+.PP
+Physical types are BOOLEAN, INT32, INT64, INT96, FLOAT, DOUBLE,
+BYTE_ARRAY, and FIXED_LEN_BYTE_ARRAY.
+Codec names are UNCOMPRESSED, SNAPPY, GZIP, LZO, BROTLI, LZ4, ZSTD, and LZ4_RAW.
+These fields report footer declarations; they do not establish page validity.
+.SH VALIDATION AND SCOPE
+Ordinary PAR1 files with plaintext FileMetaData version 1 or 2 are supported,
+including required, optional, and repeated nested groups, empty files,
+and multiple row groups.
+.PP
+Checks cover required fields, known wire types and duplicates, integer bounds,
+physical/repetition/codec enums, exact schema child arity, ordered column
+correspondence, row totals, and declared chunk extents.
+Compressed extents start at a dictionary page when present.
+Empty columns may use a zero data-page offset when a dictionary extent remains;
+empty zero-size chunks may also use zero offsets.
+.PP
+Unknown optional metadata is skipped structurally.
+Unused known metadata is validated and discarded.
+Logical/converted annotations, statistics, and key/value metadata are not rendered.
+The complete supported metadata is validated before JSON is emitted;
+JSON is then streamed and the final output flush is checked.
+Repeated long ancestor names can make output substantially larger than the footer.
+.PP
+This command does not validate or decompress data pages, verify signatures,
+establish logical type mappings, upload data, or prove that Snowflake can load it.
+Concurrent input modification is outside the contract.
+.SH LIMITS
+Footer length is limited to 16 MiB and checked before allocation.
+Compact-container and schema nesting are limited to 64 levels.
+Each declared collection is limited to 100000 elements.
+.PP
+Encrypted files, including encrypted footers and signed plaintext footers,
+external column file_path references, unknown format versions,
+and exceeded resource bounds are refused with a diagnostic beginning
+.BR "pqmeta: unsupported:" .
+No decryption, signature verification, or external-file traversal is attempted.
+Stdin, FIFOs, directories, cloud URLs, and object-store access are unsupported.
+.SH EXIT STATUS
+.TP
+.B 0
+Successful JSON, help, or version output.
+.TP
+.B 1
+Invalid, unsupported, unreadable, or nonregular input; or a stdout write/flush failure.
+.TP
+.B 2
+Incorrect command-line usage.
+.PP
+Diagnostics begin
+.B pqmeta:
+and go to standard error.
+Input and usage failures produce no stdout.
+Output I/O failures can leave partial JSON; check the exit status before
+treating captured output as complete.
+.SH SIDE EFFECTS
+The input is opened read-only.
+Its contents, mode, and modification time are unchanged;
+access time can change.
+The program creates no sidecars, contacts no services, runs no external programs,
+and needs no credentials.
+Output files in redirection examples are created by the shell.
+.SH EXAMPLES
+Inspect an export before staging it in Snowflake:
+.PP
+.nf
+pqmeta ./exports/orders.parquet > orders.metadata.json
+.fi
+.PP
+Compare row counts, physical leaves, row-group sizes, and codec declarations
+with the export producer's intended output.
+Logical annotations and actual staging/load results require separate checks.
+.PP
+Inspect a dash-leading filename:
+.PP
+.nf
+pqmeta \-\- \-export.parquet
+.fi
+.SH BUILD AND INSTALL
+From the repository root with a stable Rust toolchain:
+.PP
+.nf
+make rust\-tools
+make rust\-check
+make pqmeta\-rust
+build/rust/pqmeta \-\-version
+make install\-rust prefix="$HOME/.local"
+.fi
+.PP
+The checks also require Rustfmt, Clippy, and Python 3.
+Installation defaults to /usr/local and supports prefix and DESTDIR overrides.
+The program uses the Rust standard library and needs no external runtime tools
+or codec libraries.
+.SH SEE ALSO
+.BR jsoncarve (1),
+.BR snslice (1)
+.PP
+The repository guide docs/pqmeta.md contains output examples and format references.
+.UR https://parquet.apache.org/docs/file-format/
+Apache Parquet file format
+.UE
+.PP
+.UR https://github.com/apache/thrift/blob/master/doc/specs/thrift-compact-protocol.md
+Apache Thrift Compact protocol
+.UE

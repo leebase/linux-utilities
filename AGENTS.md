@@ -1,58 +1,37 @@
-# Agent Guide: linux-utilities
+# Agent Guide: Linux Utilities
 
-This repository is operated by the `linux-utilities` auto-orch mission from
-`/home/lee/projects/agent-orch/missions/linux-utilities`.
+Build small, auditable Linux command-line tools with explicit input, output,
+resource and failure contracts. Existing tools use C17. The consulting utilities
+jsoncarve, pqmeta and snslice use safe Rust with only the standard library.
 
-This project uses AgentFlow: the markdown files in this repo are shared memory
-between humans, auto-orch, Agent-Orch, and worker agents. Treat updates to those
-files as part of the work, not as optional notes.
+## Start here
 
-## Startup Protocol
-
-At the start of every session, in order:
-
-1. Read `AGENTS.md`.
-2. Read `context.md` for current state and next action.
-3. Read `result-review.md` for recently completed work.
-4. Read `sprint-plan.md` for current sprint tasks and priorities.
-5. Read `WHERE_AM_I.md` for product-level orientation.
-6. Read `project-plan.md`, `product-definition.md`, and `architecture.md` when
-   scope or technical direction is unclear.
-7. Check the sibling runs root `../linux-utilities-agent-orch-runs/` and the
-   latest dashboard before assuming manual implementation is appropriate.
-
-If asked to set up, launch, resume, or report on governed work, read
-`OPERATE.md` and follow its generate -> lint -> human approval ->
-`launch-workflow --detach` -> relay-banner sequence. Auto-orch should author
-playbooks and launch Agent-Orch through the real CLI; do not replace that path
-with ad hoc scripts.
-
-## Mission
-
-Build small, elegant Linux utilities in C. The first utility is `sysdiff`.
+Read README.md, context.md, result-review.md and sprint-plan.md. Consult the
+utility guide and its tests before changing behavior. Historical Agent-Orch
+playbooks and repair records remain evidence, not instructions to start work.
+Agent-Orch is retired for current work; do not launch it. Use the caller's current
+supervision instructions and independent review of final material changes.
 
 ## Constraints
 
 - Keep each utility intentionally small and auditable.
-- Prefer ISO C17 or C23.
-- Avoid unnecessary dependencies, services, networking, telemetry, and hidden
-  runtime behavior.
-- Treat warnings, undefined behavior, unsafe input handling, and unclear
-  ownership as defects.
-- Use plain text or SQLite only when persistence is needed.
+- Preserve exact bytes, exit statuses and documented limits.
+- No unnecessary dependencies, networking, telemetry or hidden background work.
+- Rust crates live independently under rust/<tool>, with committed Cargo.lock;
+  no root Cargo workspace. Keep unsafe code forbidden.
+- Existing C code retains strict ISO C17 and POSIX feature-test flags.
+- Preserve unrelated work and historical run evidence.
 
-## Quality Gates
+## Verification and documentation
 
-Release-quality work should run GCC, Clang, `-Wall -Wextra -Wpedantic -Werror`,
-clang-format, clang-tidy, cppcheck, Clang static analyzer when practical,
-AddressSanitizer, UndefinedBehaviorSanitizer, Valgrind, unit tests,
-integration tests, regression tests, and fixture tests.
+For Rust changes run make rust-check; for C changes use the relevant focused
+checks and make quality. Test material build/install changes in a clean checkout
+and stage installations with DESTDIR. Keep guides, section-1 manuals, README,
+TESTING and CHANGELOG consistent. Update context.md, result-review.md and
+sprint-plan.md after meaningful delivery. Record unsupported expansion ideas with
+entry conditions in docs/rust-utilities-backlog.md.
 
-## AgentFlow Updates
-
-- Update `context.md` and `result-review.md` when a governed run, sprint slice,
-  or meaningful manual intervention completes.
-- Update `sprint-plan.md` when sprint tasks change state.
-- Keep Agent-Orch run evidence outside the workspace in
-  `../linux-utilities-agent-orch-runs/`.
-- Preserve strong smoke and review-verdict gates on code-producing playbooks.
+Existing sysdiff archives remain C-focused. The optional rust.mk inclusion must
+not make those archives depend on Rust files or toolchains. Makefile integrity
+pins in historical regression modules must match explicitly authorized changes;
+do not remove their assertions or change unrelated expected behavior.

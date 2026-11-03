@@ -1,0 +1,32 @@
+[
+  {
+    "path": "tests/pqmeta/amplification/AMP_valid_160cols_footer16006308.parquet.gz",
+    "uncompressed_bytes": 16006480,
+    "uncompressed_sha256": "6be52f0341db926cb33e51dcd83e496736d2dd4e49b361e3886bb6c3c1178628"
+  },
+  {
+    "path": "tests/pqmeta/amplification/AMP_valid_80cols_footer8003066.parquet.gz",
+    "uncompressed_bytes": 8003158,
+    "uncompressed_sha256": "d39c8b882f7fb4e487d7ca4254f2de0a5f9d98ab2842ffe139054d3317f686cf"
+  },
+  {
+    "path": "tests/pqmeta/amplification/AMP_malformed_80lists_footer8000649.parquet.gz",
+    "uncompressed_bytes": 8000661,
+    "uncompressed_sha256": "a7ce478278780ff7d7aa4e2a9c981bc378d6aa890772a11c7b99465dcc9d5d0e"
+  },
+  {
+    "path": "tests/pqmeta/ancestor/ca1_ancestor_malformed.parquet.gz",
+    "uncompressed_bytes": 1056691,
+    "uncompressed_sha256": "59de114653093c41344fa782a7f6c41a13de31d8d992dc04cd0b57fa148dee44"
+  },
+  {
+    "path": "tests/pqmeta/ancestor/ca1_control_small_malformed.parquet.gz",
+    "uncompressed_bytes": 8121,
+    "uncompressed_sha256": "f290d3d2f0e6205533ec193a0ac968c388a8eb7650b1bf27285e143049bd6129"
+  },
+  {
+    "path": "tests/pqmeta/ancestor/ca1_ancestor_valid0rg.parquet.gz",
+    "uncompressed_bytes": 1056684,
+    "uncompressed_sha256": "d18e27c7fc70aa054abfb824c540bbaa263d76200f0783b743292d904ec79f3d"
+  }
+]

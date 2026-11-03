@@ -1,0 +1,33 @@
+{
+  "total_rows": 0,
+  "schema": [
+    {
+      "path": [
+        "value"
+      ],
+      "physical_type": "INT32",
+      "max_definition_level": 1,
+      "max_repetition_level": 0
+    }
+  ],
+  "row_groups": [
+    {
+      "num_rows": 0,
+      "total_byte_size": 14,
+      "columns": [
+        {
+          "path": [
+            "value"
+          ],
+          "physical_type": "INT32",
+          "codec": "SNAPPY",
+          "num_values": 0,
+          "total_uncompressed_size": 14,
+          "total_compressed_size": 15,
+          "data_page_offset": 0,
+          "dictionary_page_offset": 4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,305 @@
+{
+  "total_rows": 5,
+  "schema": [
+    {
+      "path": [
+        "id"
+      ],
+      "physical_type": "INT64",
+      "max_definition_level": 0,
+      "max_repetition_level": 0
+    },
+    {
+      "path": [
+        "n.a\"me"
+      ],
+      "physical_type": "BYTE_ARRAY",
+      "max_definition_level": 1,
+      "max_repetition_level": 0
+    },
+    {
+      "path": [
+        "amount"
+      ],
+      "physical_type": "FIXED_LEN_BYTE_ARRAY",
+      "max_definition_level": 1,
+      "max_repetition_level": 0
+    },
+    {
+      "path": [
+        "flags",
+        "list",
+        "element"
+      ],
+      "physical_type": "BOOLEAN",
+      "max_definition_level": 3,
+      "max_repetition_level": 1
+    },
+    {
+      "path": [
+        "details",
+        "score"
+      ],
+      "physical_type": "FLOAT",
+      "max_definition_level": 2,
+      "max_repetition_level": 0
+    },
+    {
+      "path": [
+        "details",
+        "raw"
+      ],
+      "physical_type": "FIXED_LEN_BYTE_ARRAY",
+      "max_definition_level": 2,
+      "max_repetition_level": 0
+    }
+  ],
+  "row_groups": [
+    {
+      "num_rows": 2,
+      "total_byte_size": 436,
+      "columns": [
+        {
+          "path": [
+            "id"
+          ],
+          "physical_type": "INT64",
+          "codec": "SNAPPY",
+          "num_values": 2,
+          "total_uncompressed_size": 96,
+          "total_compressed_size": 100,
+          "data_page_offset": 36,
+          "dictionary_page_offset": 4
+        },
+        {
+          "path": [
+            "n.a\"me"
+          ],
+          "physical_type": "BYTE_ARRAY",
+          "codec": "SNAPPY",
+          "num_values": 2,
+          "total_uncompressed_size": 69,
+          "total_compressed_size": 73,
+          "data_page_offset": 129,
+          "dictionary_page_offset": 104
+        },
+        {
+          "path": [
+            "amount"
+          ],
+          "physical_type": "FIXED_LEN_BYTE_ARRAY",
+          "codec": "SNAPPY",
+          "num_values": 2,
+          "total_uncompressed_size": 84,
+          "total_compressed_size": 88,
+          "data_page_offset": 199,
+          "dictionary_page_offset": 177
+        },
+        {
+          "path": [
+            "flags",
+            "list",
+            "element"
+          ],
+          "physical_type": "BOOLEAN",
+          "codec": "SNAPPY",
+          "num_values": 3,
+          "total_uncompressed_size": 49,
+          "total_compressed_size": 51,
+          "data_page_offset": 265,
+          "dictionary_page_offset": null
+        },
+        {
+          "path": [
+            "details",
+            "score"
+          ],
+          "physical_type": "FLOAT",
+          "codec": "SNAPPY",
+          "num_values": 2,
+          "total_uncompressed_size": 75,
+          "total_compressed_size": 79,
+          "data_page_offset": 336,
+          "dictionary_page_offset": 316
+        },
+        {
+          "path": [
+            "details",
+            "raw"
+          ],
+          "physical_type": "FIXED_LEN_BYTE_ARRAY",
+          "codec": "SNAPPY",
+          "num_values": 2,
+          "total_uncompressed_size": 63,
+          "total_compressed_size": 67,
+          "data_page_offset": 415,
+          "dictionary_page_offset": 395
+        }
+      ]
+    },
+    {
+      "num_rows": 2,
+      "total_byte_size": 445,
+      "columns": [
+        {
+          "path": [
+            "id"
+          ],
+          "physical_type": "INT64",
+          "codec": "SNAPPY",
+          "num_values": 2,
+          "total_uncompressed_size": 96,
+          "total_compressed_size": 100,
+          "data_page_offset": 494,
+          "dictionary_page_offset": 462
+        },
+        {
+          "path": [
+            "n.a\"me"
+          ],
+          "physical_type": "BYTE_ARRAY",
+          "codec": "SNAPPY",
+          "num_values": 2,
+          "total_uncompressed_size": 72,
+          "total_compressed_size": 76,
+          "data_page_offset": 593,
+          "dictionary_page_offset": 562
+        },
+        {
+          "path": [
+            "amount"
+          ],
+          "physical_type": "FIXED_LEN_BYTE_ARRAY",
+          "codec": "SNAPPY",
+          "num_values": 2,
+          "total_uncompressed_size": 90,
+          "total_compressed_size": 94,
+          "data_page_offset": 666,
+          "dictionary_page_offset": 638
+        },
+        {
+          "path": [
+            "flags",
+            "list",
+            "element"
+          ],
+          "physical_type": "BOOLEAN",
+          "codec": "SNAPPY",
+          "num_values": 2,
+          "total_uncompressed_size": 49,
+          "total_compressed_size": 51,
+          "data_page_offset": 732,
+          "dictionary_page_offset": null
+        },
+        {
+          "path": [
+            "details",
+            "score"
+          ],
+          "physical_type": "FLOAT",
+          "codec": "SNAPPY",
+          "num_values": 2,
+          "total_uncompressed_size": 75,
+          "total_compressed_size": 79,
+          "data_page_offset": 803,
+          "dictionary_page_offset": 783
+        },
+        {
+          "path": [
+            "details",
+            "raw"
+          ],
+          "physical_type": "FIXED_LEN_BYTE_ARRAY",
+          "codec": "SNAPPY",
+          "num_values": 2,
+          "total_uncompressed_size": 63,
+          "total_compressed_size": 67,
+          "data_page_offset": 882,
+          "dictionary_page_offset": 862
+        }
+      ]
+    },
+    {
+      "num_rows": 1,
+      "total_byte_size": 413,
+      "columns": [
+        {
+          "path": [
+            "id"
+          ],
+          "physical_type": "INT64",
+          "codec": "SNAPPY",
+          "num_values": 1,
+          "total_uncompressed_size": 88,
+          "total_compressed_size": 92,
+          "data_page_offset": 953,
+          "dictionary_page_offset": 929
+        },
+        {
+          "path": [
+            "n.a\"me"
+          ],
+          "physical_type": "BYTE_ARRAY",
+          "codec": "SNAPPY",
+          "num_values": 1,
+          "total_uncompressed_size": 57,
+          "total_compressed_size": 61,
+          "data_page_offset": 1042,
+          "dictionary_page_offset": 1021
+        },
+        {
+          "path": [
+            "amount"
+          ],
+          "physical_type": "FIXED_LEN_BYTE_ARRAY",
+          "codec": "SNAPPY",
+          "num_values": 1,
+          "total_uncompressed_size": 84,
+          "total_compressed_size": 88,
+          "data_page_offset": 1104,
+          "dictionary_page_offset": 1082
+        },
+        {
+          "path": [
+            "flags",
+            "list",
+            "element"
+          ],
+          "physical_type": "BOOLEAN",
+          "codec": "SNAPPY",
+          "num_values": 1,
+          "total_uncompressed_size": 48,
+          "total_compressed_size": 50,
+          "data_page_offset": 1170,
+          "dictionary_page_offset": null
+        },
+        {
+          "path": [
+            "details",
+            "score"
+          ],
+          "physical_type": "FLOAT",
+          "codec": "SNAPPY",
+          "num_values": 1,
+          "total_uncompressed_size": 74,
+          "total_compressed_size": 78,
+          "data_page_offset": 1240,
+          "dictionary_page_offset": 1220
+        },
+        {
+          "path": [
+            "details",
+            "raw"
+          ],
+          "physical_type": "FIXED_LEN_BYTE_ARRAY",
+          "codec": "SNAPPY",
+          "num_values": 1,
+          "total_uncompressed_size": 62,
+          "total_compressed_size": 66,
+          "data_page_offset": 1318,
+          "dictionary_page_offset": 1298
+        }
+      ]
+    }
+  ]
+}

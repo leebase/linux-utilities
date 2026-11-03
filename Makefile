@@ -851,3 +851,6 @@ distcheck:
 		-u OPENUNLINK_BIN -u OPENUNLINK_UNDER_VALGRIND -u OPENUNLINK_SEAM_CFLAGS \
 		$(MAKE) -C "$$sourcedir" test; \
 	printf 'distcheck: ok\n'
+
+# Rust previews are available in full checkouts, independently of sysdiff archives.
+-include rust.mk

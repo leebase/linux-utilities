@@ -32,6 +32,22 @@ Linux/Ubuntu C17 with Make `install`/`uninstall` DESTDIR staging and no
 
 ## Unreleased
 
+### Rust consulting utilities — 2026-11-02
+
+- Add safe, standard-library-only Rust previews (each reports version 0.1.0):
+  jsoncarve for strict byte-preserving object/array recovery with RFC 7464
+  framing, pqmeta for local Parquet physical metadata inspection, and snslice
+  for byte-preserving CSV/NDJSON record partitioning.
+- Add complete guides, section-1 manuals, consulting examples, documented limits
+  and unsupported-scope backlog, portable CLI/resource regression suites and
+  offline Cargo quality checks.
+- Add explicit `make rust-tools`, `rust-check`, `install-rust` and
+  `uninstall-rust`; retain legacy C builds and sysdiff-only packaging/install.
+  Rust snslice uses `build/rust/snslice` and installs as `snslice` only through
+  the explicit Rust target. Existing C source/manual remain historical previews.
+- These source previews are published without a new release tag or binary release.
+
+
 ### snslice first vertical slice
 
 - **Initial preview vertical slice delivery**: Authored `src/snslice.c`, an

@@ -1,3 +1,42 @@
+# Rust consulting tool verification
+
+Run `make rust-check` from a full checkout with Linux, GNU Make, Python 3.11+,
+Rust/Cargo 1.98.0 (validated version), rustfmt, Clippy and groff. Python dependencies
+are standard library only. No PyArrow or cloud credentials are needed.
+
+- `make rust-tools`: release builds into `build/rust/{jsoncarve,pqmeta,snslice}`.
+- `make rust-test`: public CLI, framing, exact bytes, error and resource regressions.
+- `make rust-man-check`: groff lint of the three Rust section-1 manuals.
+- `make rust-check`: the above plus Cargo unit tests, fmt, Clippy with warnings
+  denied and compilation with `-F unsafe_code` for each standalone crate.
+
+Cargo builds use `--offline --locked`. All crate dependencies are empty. Tests
+honor Cargo on PATH or the `CARGO` environment variable and preserve the caller's
+Rust configuration. Build outputs stay under ignored `build/` or temporary paths;
+standalone Cargo's per-crate `target/` is ignored. `make clean` removes `build/`.
+
+The public CLI suites are `tests/jsoncarve/check.py`, `tests/pqmeta/check.py` and
+`tests/snslice/check.py`. They construct independent expected results, including
+raw framing and Compact Thrift mutation cases. Separate JSON stderr/descriptor
+regressions and Parquet signed-footer/resource regressions preserve concrete
+failure cases. See [validation and fixture provenance](docs/rust-utilities-validation.md).
+
+Large Parquet fixtures are losslessly gzip-compressed in Git; tests decompress
+them into temporary files. `tests/pqmeta/large-fixtures.json` records original
+sizes and SHA256 hashes. Ancestor-path regressions each stream roughly 1 GiB of
+JSON through SHA256 under a 256 MiB process address-space limit, without keeping
+the output. The splitter test writes about 96 MiB to temporary storage and checks
+its exact hash under a 64 MiB process limit. Resource/I/O cases are Linux-specific
+and exercise `/dev/full`, procfs-independent file descriptors and POSIX limits.
+
+For a scoped edit, use the relevant script directly; `python3 tests/pqmeta/check.py
+suite` verifies fixtures, and `python3 tests/pqmeta/check.py product` exercises the
+CLI. Scripts that accept a binary operand should receive `build/rust/<tool>`.
+
+`make test` and `make quality` remain the existing C/infrastructure gates; they do
+not imply that the separate Rust gate passed. The historical strategy below is
+retained for the C tools.
+
 # Test Strategy
 
 `sysdiff` testing is layered so behavior stays fixture-backed, privilege-free,

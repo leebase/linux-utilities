@@ -1,3 +1,22 @@
+# Operating Linux Utilities
+
+## Current development
+
+Current work uses the caller's supervision and review instructions. Agent-Orch
+is retired for this repository's new work; do not launch or resume its historical
+playbooks. Those files and run references are retained as historical evidence.
+No service, employee or scheduled mission is needed to build or use the tools.
+
+For Rust consulting tools: read README.md and docs/consulting-workflows.md, run
+`make rust-tools` and `make rust-check`, then inspect a `DESTDIR` staged install
+before installing. For C tools, use their guides and `make quality`. Commit only
+reviewed changes; push when the owner authorizes publication. Keep existing dirty
+checkouts and historical evidence intact.
+
+## Historical Agent-Orch procedure (retired)
+
+The following text records the former procedure and is not current launch guidance.
+
 # OPERATE — the prescribed path for a visiting agent in linux-utilities
 
 > You were asked to set up, launch, or report on a governed Agent-Orch

@@ -34,3 +34,6 @@ vgcore.*
 dist/
 code-reviews/
 .agent-orch/
+
+# Standalone Cargo builds outside the shared Make output.
+/rust/*/target/

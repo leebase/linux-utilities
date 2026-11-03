@@ -1,5 +1,9 @@
 # Architecture
 
+## Rust consulting utilities
+
+The consulting tools are standalone safe Rust binary crates under rust/<tool>, with committed lockfiles and no external crates. rust.mk provides explicit offline build/check/staged-install targets, included optionally by Makefile so sysdiff distributions stay independent. Output framing and resource limits belong to each public guide. Existing C snslice remains separate from build/rust/snslice.
+
 ## Agentwatch
 
 `src/agentwatch.c` is a single-file Linux C17 supervisor built as

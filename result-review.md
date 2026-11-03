@@ -1,5 +1,9 @@
 # Result Review
 
+## Rust consulting utilities — 2026-11-02
+
+Imported byte-identical accepted Rust source and lockfiles for jsoncarve, pqmeta and snslice. Public documentation and portable test/build integration replace isolated candidate paths. Independent source reviews were completed before integration; final integration checks and publication are recorded in docs/rust-utilities-validation.md. Historical mission receipts are not relabeled by this source publication.
+
 ## Agentwatch failed-run closeout — 2026-09-09
 
 Failed run `ee643f02e70a` produced the first-slice contract, implementation plan,

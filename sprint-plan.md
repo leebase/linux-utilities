@@ -1,5 +1,13 @@
 # Sprint Plan
 
+## Rust consulting delivery — 2026-11-02
+
+- [x] Implement and independently review three Rust utilities.
+- [x] Add portable guides, section-1 manuals, consulting examples and explicit build/install/check targets.
+- [x] Complete final integration verification and prepare the reviewed commit for owner-authorized publication.
+
+New work follows current caller supervision; historical Agent-Orch tasks below are not a current launch queue.
+
 ## Agentwatch failed-run closeout — 2026-09-09
 
 - [x] Correct the exact bytes/string mismatch in the 4096/4097-byte procfs

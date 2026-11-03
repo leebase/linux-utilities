@@ -1,0 +1,205 @@
+.\" Copyright (c) 2026 Lee Harrington
+.\" SPDX-License-Identifier: MIT
+.TH JSONCARVE 1 "2026-11-02" "jsoncarve 0.1.0" "User Commands"
+.SH NAME
+jsoncarve \(em extract strict JSON objects and arrays from noisy input
+.SH SYNOPSIS
+.B jsoncarve
+.PP
+.B jsoncarve \-\-help
+.PP
+.B jsoncarve \-\-version
+.SH DESCRIPTION
+.B jsoncarve
+reads one finite byte stream from standard input and extracts complete JSON
+objects and arrays in encounter order. It preserves each accepted span's
+original bytes and writes an RFC 7464 JSON text sequence to standard output.
+Diagnostics are written to standard error.
+.PP
+An ASCII opening brace or bracket starts a candidate. Prose, Markdown fences
+and arbitrary bytes outside candidates are ignored. Surrounding transcript
+syntax is not interpreted. Top-level strings, numbers, booleans and null are
+not extracted.
+.PP
+Inside a container, JSON grammar, number and literal spelling, UTF-8 and string
+escapes are checked. Unicode escapes require paired UTF-16 surrogates. Raw
+string control bytes, malformed escapes, trailing commas, comments, bare keys,
+NaN, Infinity and mismatched delimiters are rejected. Braces inside valid
+strings do not affect nesting. Numeric lexemes are preserved without machine
+numeric conversion.
+.SH OPTIONS
+.TP
+.B \-\-help
+Print usage information without reading standard input.
+Must be the sole argument.
+.TP
+.B \-\-version
+Print version information without reading standard input.
+Must be the sole argument.
+.PP
+There are no filename operands or other options. Every unsupported argument
+form is rejected with status 2 before reading standard input.
+.SH OUTPUT FORMAT
+Each record is one ASCII Record Separator byte
+.RB ( 0x1e ),
+the exact accepted JSON span, then one LF byte
+.RB ( 0x0a ).
+Whitespace, formatting newlines, UTF-8, escape spelling and numeric spelling
+inside the span are preserved. Surrounding noise is not copied.
+.PP
+This is an RFC 7464 JSON text sequence, not NDJSON. A record can contain
+multiple physical lines. Use a sequence-aware reader or explicitly convert
+to the downstream format before passing it to a line-oriented loader.
+.SH RECOVERY
+A malformed candidate produces no record for that candidate. Scanning resumes
+one byte after its opening delimiter, allowing complete containers within
+rejected bytes to be recovered. Openers inside strings in the rejected parse
+are examined again. An accepted outer value suppresses its nested values as
+separate records.
+.PP
+An unfinished candidate at EOF is discarded with
+.BR TRUNCATED_CANDIDATE .
+Recovery can still find complete nested values in its bytes. Nonfatal rejection
+diagnostics do not change status 0 when at least one value is emitted and EOF
+is reached.
+.SH LIMITS
+Limits are fixed and inclusive.
+.TP
+.B Total input
+67,108,864 bytes (64 MiB), including ignored noise.
+.TP
+.B One candidate
+1,048,576 bytes (1 MiB), including opening and closing delimiters.
+.TP
+.B Nesting
+256 simultaneously open objects or arrays.
+.TP
+.B Nonfatal diagnostic detail
+32 lines, followed by one suppression notice if another rejection occurs.
+.PP
+The first excess byte or nesting level is fatal. An exactly-at-limit
+unfinished candidate at EOF is truncated because no excess byte exists.
+Reads use blocks of at most 8192 bytes, so an already fetched block may contain
+bytes beyond the logical failure position. No further read follows detection
+of a fatal condition. Fixed parser storage and bookkeeping do not grow with
+total input size or record count.
+.SH EXIT STATUS
+.TP
+.B 0
+EOF reached with at least one emitted container, or an informational form
+completed successfully.
+.TP
+.B 1
+EOF reached without emitting a container. This includes empty input, noise,
+and streams containing only rejected candidates.
+.TP
+.B 2
+Invalid command-line arguments, rejected before reading stdin.
+.TP
+.B 3
+Input, candidate size or nesting depth exceeded its limit.
+.TP
+.B 4
+An observed input read, output write or output flush failure.
+.PP
+A fatal status can follow successfully written records. Check the final status
+before committing any output prefix. The final buffered output flush is
+checked even after another fatal error; an observed I/O failure takes
+precedence over a limit failure. Usage status 2 is decided before data work.
+.SH DIAGNOSTICS
+Diagnostics are printable ASCII lines beginning
+.BR "jsoncarve: CODE:" .
+Relevant input offsets are one-based. Untrusted input bytes are not copied
+into diagnostic messages. The code set is:
+.TP
+.B MALFORMED_CANDIDATE
+Invalid JSON inside a candidate; nonfatal.
+.TP
+.B TRUNCATED_CANDIDATE
+A candidate needs more bytes at EOF; nonfatal.
+.TP
+.B CANDIDATE_BYTES_LIMIT
+Candidate size exceeded 1 MiB.
+.TP
+.B DEPTH_LIMIT
+Nesting exceeded 256 levels.
+.TP
+.B INPUT_BYTES_LIMIT
+Total input exceeded 64 MiB.
+.TP
+.B INPUT_READ_ERROR
+An input operation failed.
+.TP
+.B OUTPUT_WRITE_ERROR
+An output write or flush failed.
+.TP
+.B USAGE_ERROR
+Unsupported command-line arguments.
+.PP
+After 32 detailed nonfatal lines, one additional rejection emits exactly:
+.PP
+.RS
+.nf
+jsoncarve: MALFORMED_CANDIDATE: further candidate diagnostics suppressed
+.fi
+.RE
+.PP
+Further nonfatal detail is suppressed. Fatal diagnostics remain enabled.
+Failure to write a diagnostic does not replace the intended status or cause
+a panic.
+.SH UNIX IO
+Wrong-direction standard descriptors produce observable native read/write
+errors and status 4. Rust's runtime may replace an already closed standard
+descriptor with
+.B /dev/null
+before main runs. Those streams then behave as EOF or a successful sink;
+status 4 describes errors actually observed by the application.
+.SH EXAMPLES
+Extract artifacts embedded in an agent response:
+.PP
+.RS
+.nf
+jsoncarve < agent-response.txt > artifacts.jsonseq
+status=$?
+printf 'exit status: %s\en' "$status" >&2
+.fi
+.RE
+.PP
+Extract two values from noisy text:
+.PP
+.RS
+.nf
+printf '%s\en' 'Notes: {"account":"Acme"} Done. [1,2]' | jsoncarve
+.fi
+.RE
+.PP
+Recover a valid inner object after rejecting its outer object:
+.PP
+.RS
+.nf
+printf '%s\en' '{"draft": oops, "fallback": {"ok":true}}' | jsoncarve
+.fi
+.RE
+.PP
+The last example diagnoses the rejected candidate, emits the exact
+.B {"ok":true}
+span as one sequence record, and returns 0.
+.SH LIMITATIONS
+The interface is one finite local stdin/stdout stream. No filenames,
+configuration files, environment-controlled modes, queries, schema validation,
+repair, canonicalization, scalar extraction, compression, encoding conversion,
+networking, daemon mode or telemetry are provided. Extraction checks the syntax
+of emitted containers; applications must validate their business meaning and
+schema separately.
+.SH SEE ALSO
+.BR jq (1),
+.BR snslice (1)
+.PP
+RFC 8259, The JavaScript Object Notation (JSON) Data Interchange Format.
+.br
+RFC 7464, JavaScript Object Notation (JSON) Text Sequences.
+.SH AUTHOR
+Lee Harrington
+.SH COPYRIGHT
+Copyright \(co 2026 Lee Harrington.
+Released under the MIT License.

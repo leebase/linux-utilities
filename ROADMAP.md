@@ -1,5 +1,9 @@
 # Release Roadmap
 
+## Rust consulting previews
+
+Current source previews: jsoncarve, pqmeta and snslice. Their supported scopes and entry conditions for future expansions are in docs/rust-utilities-backlog.md. Keep the historical C roadmap below as context rather than a substitute for current owner direction.
+
 Version 0.1.0 establishes the stable explicit-snapshot `compare` surface,
 format-1 output lines, man page, and `make quality` gate. Near-term release
 hygiene for the governed tree is completing the root documentation set
