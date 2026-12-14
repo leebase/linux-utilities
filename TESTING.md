@@ -1,4 +1,15 @@
-# Rust consulting tool verification
+# Verification
+
+## C filter previews
+
+Run `make preview-check` on Linux with GNU Make, GCC, Clang, Python 3.11+,
+pytest, groff and the usual POSIX tools. The two Python suites build fresh
+executables. The shell tests exercise the built sniffcopy and a smoke test
+checks termquote. For individual checks use `make sniffcopy-test` or
+`make termquote-test`. Run from a clean checkout with no binary overrides.
+The full historical suite has [known failures](docs/rust-utilities-validation.md).
+
+## Rust consulting tool verification
 
 Run `make rust-check` from a full checkout with Linux, GNU Make, Python 3.11+,
 Rust/Cargo 1.98.0 (validated version), rustfmt, Clippy and groff. Python dependencies

@@ -1,5 +1,15 @@
 # Current Status
 
+## Current inventory · 2026-12-14
+
+The [catalog](README.md) covers eleven distinct commands. Only sysdiff is
+listed as released. The checkout includes eight C previews (including the
+historical C snslice) and three Rust previews. The two snslice implementations
+share a name. See the [consulting backlog](docs/rust-utilities-backlog.md)
+for proposals.
+
+## Historical status
+
 The suite now contains two established small C utilities plus a reviewed
 third-utility bootstrap. `sysdiff` 0.1.0 implements
 explicit snapshot comparison in C17: users run

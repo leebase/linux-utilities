@@ -854,3 +854,4 @@ distcheck:
 
 # Rust previews are available in full checkouts, independently of sysdiff archives.
 -include rust.mk
+-include previews.mk

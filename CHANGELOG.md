@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased · 2026-12-14
+
+- Added C source previews for sniffcopy and termquote with tests, manuals and
+  `make preview-check`. The sysdiff package and Rust installation are unchanged.
+- Ranked new offline Rust proposals separately from existing-tool enhancements.
+
 ## Release Notes
 
 This prepare-release step packages the reviewed `sysdiff` **0.1.0** release

@@ -1,5 +1,11 @@
 # Context
 
+## Consulting tools · 2026-12-14
+
+Use [the examples](docs/consulting-workflows.md) for export and AI log review.
+The [new Rust backlog](docs/rust-utilities-backlog.md) is planning material.
+Build the two C filters separately with `make sniffcopy termquote`.
+
 ## Rust consulting utilities — 2026-11-02
 
 Three accepted Rust implementations are integrated under rust/: jsoncarve, pqmeta and snslice. Use make rust-tools, rust-check and explicit install-rust. Guides/manuals describe exact framing, metadata-only scope and record boundaries. Existing C behavior and sysdiff packaging remain separate. No Agent-Orch launch or employee scheduling change is part of this delivery.

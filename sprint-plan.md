@@ -1,5 +1,11 @@
 # Sprint Plan
 
+## Source previews · 2026-12-14
+
+- [x] Integrate the two remaining C filters, focused tests and manuals.
+- [x] Separate ranked Rust proposals from extensions to existing utilities.
+- [ ] Validate the first proposal against a representative reconciliation case before implementation.
+
 ## Rust consulting delivery — 2026-11-02
 
 - [x] Implement and independently review three Rust utilities.

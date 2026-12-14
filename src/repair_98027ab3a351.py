@@ -58,7 +58,7 @@ SEALED_EVIDENCE_DIR: str = "/home/lee/projects/linux-utilities-agent-orch-runs/9
 
 # Baseline Smoke Oracle Hashes
 BASELINE_SYSDIFF_SHA256: str = "1cb1d154a8594c6bc7e81e19c3bfc5d15c6dce2f9e91dffe172c549dec8f01b1"
-BASELINE_MAKEFILE_SHA256: str = "ed98a96af4c82bf5dca3aa52c398d97c6b76653b690705ebdc643a113212e268"
+BASELINE_MAKEFILE_SHA256: str = "ba44d029274d1fd123355671e8c199783944fa5393492df7dbe1e39a0a8b744c"
 
 # Closed hazard taxonomy
 CLOSED_HAZARD_TAXONOMY: tuple[str, ...] = (

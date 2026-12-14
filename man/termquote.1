@@ -1,0 +1,114 @@
+.\" Copyright (c) 2026 Lee Harrington
+.\" SPDX-License-Identifier: MIT
+.TH TERMQUOTE 1 "2026-09-15" "termquote 0.1.0" "User Commands"
+.SH NAME
+termquote \- quote arbitrary bytes into terminal-safe, line-preserving ASCII
+.SH SYNOPSIS
+.B termquote
+.br
+.B termquote \-\-help
+.br
+.B termquote \-\-version
+.SH DESCRIPTION
+.B termquote
+is a small Linux/POSIX C17 stdin-to-stdout filter.  It reads arbitrary child
+process bytes and writes a terminal-safe ASCII representation that preserves
+line structure.
+.PP
+For each input byte, in order:
+.IP \(bu 2
+LF
+.RB ( 0A )
+remains LF.
+.IP \(bu 2
+Printable ASCII
+.RB ( 20 \(en 7E )
+except backslash is copied unchanged.
+.IP \(bu 2
+Every other byte, including backslash, becomes
+.B \exHH
+with upper-case hexadecimal digits.
+.PP
+The transform is injective.  A literal four-byte sequence
+.B \ex1B
+is written as
+.BR \ex5Cx1B ,
+which is distinct from the four-byte output for an input ESC.
+.PP
+.B termquote
+accepts no operand and reads no configuration or locale.  It does not decode
+ANSI escapes, validate or preserve UTF-8, reverse the transform, parse logs,
+timestamp or prefix lines, truncate output, or authenticate evidence.
+Quoting blocks terminal control injection; it does not prevent forged text
+lines or prove provenance.  The output is terminal-safe text, not shell-,
+HTML-, or JSON-escaped text.
+.SH OPTIONS
+.TP
+.B \-\-help
+Print a short synopsis to standard output and exit successfully.
+.TP
+.B \-\-version
+Print
+.B termquote 0.1.0
+to standard output and exit successfully.
+.PP
+Any other argument, a combined or positional argument, or more than one
+argument emits only
+.B termquote: USAGE
+and exits with status
+.BR 2 .
+.SH EXIT STATUS
+.TP
+.B 0
+The transform completed and every produced byte was written, or an
+informational command succeeded.
+.TP
+.B 2
+Usage, signal setup, input read, or output write failure.  Status
+.B 1
+is unused.
+.SH RESOURCES
+The program reads through one fixed 16384-byte input buffer and expands into
+one fixed 65536-byte output buffer, so worst-case fourfold expansion is bounded
+at compile time.  It performs no heap allocation and uses no files,
+persistence, network, or background process.  Each filled output buffer is
+drained with
+.BR write (2).
+Interrupted reads and writes are retried; partial writes advance until drained;
+a zero-byte write or any other write error fails.
+.B SIGPIPE
+is ignored, so a closed downstream pipe becomes an output failure.  Failure to
+prepare or install that handling before emitting output or reading input is a
+.B SIGNAL_SETUP
+failure, not an observed output-write error.  Invalid arguments are validated
+first, so
+.B USAGE
+retains precedence.
+.PP
+Any failure may leave an already-written safe prefix on standard output.
+There is no rollback.  Diagnostics are the fixed ASCII lines
+.BR "termquote: USAGE" ,
+.BR "termquote: SIGNAL_SETUP" ,
+.BR "termquote: STDIN_READ" ,
+and
+.BR "termquote: STDOUT_WRITE" ,
+each followed by a newline, and are best-effort if standard error is broken.
+.SH EXAMPLES
+Sanitize an agent log stream:
+.PP
+.RS
+.nf
+agent\-command 2>&1 | termquote | tee agent.log
+.fi
+.RE
+.SH NON-GOALS
+No ANSI decoding, UTF-8 validation, non-ASCII glyph preservation, reversal,
+log or JSON parsing, timestamps, prefixes, truncation, authentication, file
+operands, repair, networking, daemon, installation, packaging, or release.
+.SH SEE ALSO
+.BR cat (1),
+.BR xxd (1)
+.SH AUTHORITATIVE CONTRACT
+See
+.B docs/termquote.md
+in the source tree.

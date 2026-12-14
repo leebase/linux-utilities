@@ -1,5 +1,8 @@
 # Where Am I
 
+Start with the [catalog](README.md) and [current status](STATUS.md).
+Earlier implementation notes follow in historical order.
+
 ## Agentwatch first vertical slice
 
 The workspace now contains the manually closed candidate from failed governed

@@ -77,3 +77,28 @@ staging the results. `snslice` performs no upload or retry of completed chunks.
 - [snslice guide](snslice-rust.md): complete options, framing and file effects.
 - [Backlog](rust-utilities-backlog.md): supported scope and expansion conditions.
 - [Validation](rust-utilities-validation.md): reproducible checks and provenance.
+
+## Check a single-line CSV before handing it off
+
+```sh
+make sniffcopy
+printf 'id,amount\n1,12.50\n2\n' | build/sniffcopy --csv > provisional.csv
+status=$?
+printf 'audit status %s\n' "$status"
+```
+
+Expect status 1 and a field-count mismatch on record 3. The copied file
+still contains **all** three lines. Only pass a provisional file downstream
+after status 0. Status 2 means a usage or I/O failure. Use a fresh output
+path. A valid quoted multiline field triggers a warning by design.
+
+## Read a raw agent transcript
+
+```sh
+make termquote
+printf 'step\033[31mfailed\rretry\n' | build/termquote
+```
+
+Expect `step\x1B[31mfailed\x0Dretry` followed by a newline. Backslashes
+are escaped too. Preserve the original for analysis. The display copy
+can still contain sensitive values and misleading lines.

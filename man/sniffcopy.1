@@ -1,0 +1,137 @@
+.\" Copyright (c) 2026 Lee Harrington
+.\" SPDX-License-Identifier: MIT
+.TH SNIFFCOPY 1 "2026-09-11" "sniffcopy 0.1.0" "User Commands"
+.SH NAME
+sniffcopy \(em copy CSV or TSV unchanged while reporting pre-ingest hazards
+.SH SYNOPSIS
+.B sniffcopy \-\-csv
+.br
+.B sniffcopy \-\-tsv
+.br
+.B sniffcopy \-\-help
+.br
+.B sniffcopy \-\-version
+.SH DESCRIPTION
+.B sniffcopy
+is a small ISO C17 streaming preflight for CSV or TSV input.  It
+reads only standard input, copies every successfully written byte unchanged and
+in order to standard output, and reports content hazards on standard error.
+It never repairs, normalizes, transcodes, omits, or reorders input.
+.PP
+.B \-\-csv
+selects comma byte 0x2c.
+.B \-\-tsv
+selects tab byte 0x09.
+Exactly one sole argument is required.  File input is
+provided through ordinary stdin redirection; the utility accepts no path
+operand.
+.SH CSV AND TSV
+LF outside quotes ends a record.  A CR immediately before that LF is part of
+the terminator; both bytes are still copied unchanged.  Empty input is clean,
+and EOF completes a pending final record without requiring LF.
+.PP
+The first record establishes the expected positive field count, including
+empty fields.  A delimiter separates fields only outside quotes.  A quoted
+field must begin with a double quote as its first byte.  Within it, two double
+quotes represent an escaped quote.  After the closing quote, only the selected
+delimiter, CRLF, LF, or EOF is legal.
+.PP
+LF or CRLF within a quoted field is forbidden.  It reports both applicable
+quote hazards, ends that malformed physical record for bounded recovery, and
+allows the next physical record to be audited independently.
+.SH UTF-8
+Validation is independent of the current locale.  ASCII and shortest-form
+UTF-8 encodings of Unicode scalar values are accepted.  Invalid leads, stray or
+missing continuations, overlong forms, surrogates, values above U+10FFFF, and a
+sequence truncated at EOF report
+.BR INVALID_UTF8 .
+A UTF-8 BOM is ordinary data.  Every byte, valid or invalid, remains unchanged
+on stdout when its write succeeds.
+.SH DIAGNOSTICS
+Content diagnostics use one-based physical record numbers and zero-based
+absolute input-byte offsets.  They contain fixed ASCII text and trusted decimal
+values only:
+.PP
+.RS
+.nf
+sniffcopy: INVALID_UTF8: record=N offset=N
+sniffcopy: EMBEDDED_NUL: record=N offset=N
+sniffcopy: FIELD_COUNT_MISMATCH: record=N offset=N expected=N observed=N
+sniffcopy: MALFORMED_QUOTE: record=N offset=N
+sniffcopy: EMBEDDED_NEWLINE: record=N offset=N
+.fi
+.RE
+.PP
+At most one instance of each code is emitted per physical record after the
+record ends, in the order shown.  Input bytes are never interpolated into a
+diagnostic.  A literal NUL byte is copied unchanged but reports
+.B EMBEDDED_NUL
+at its first offset in each affected record.  Operational codes are
+.BR USAGE ,
+.BR STDIN_READ ,
+and
+.BR STDOUT_WRITE .
+.SH EXIT STATUS
+.TP
+.B 0
+The stream was copied without a content or operational hazard, or a sole
+informational command succeeded.
+.TP
+.B 1
+At least one content hazard was reported and stream I/O succeeded.
+.TP
+.B 2
+Usage, stdin read, stdout write, or stdout flush failed.
+.PP
+Status 2 takes precedence over status 1.
+.B SIGPIPE
+is ignored so a closed output pipe reports
+.B STDOUT_WRITE
+instead of producing a signal-dependent shell status.  Output is streamed and
+cannot be recalled; a late content or I/O failure may follow an already copied
+prefix.  Callers requiring fail-before-ingest behavior must stage stdout until
+the final status is known.
+.SH EXAMPLES
+Audit a CSV file while retaining the exact bytes:
+.PP
+.RS
+.nf
+sniffcopy --csv < input.csv > copied.csv
+.fi
+.RE
+.PP
+Audit a tab-delimited pipeline:
+.PP
+.RS
+.nf
+producer | sniffcopy --tsv | consumer
+.fi
+.RE
+.PP
+The consumer must still observe the pipeline status according to its shell's
+pipeline-status rules; copied bytes alone do not mean the audit passed.
+.SH LIMITS
+Memory is constant with respect to input, record, field, and field-count size.
+Processing is single-pass and linear in input bytes.  The
+implementation uses a fixed 16 KiB I/O buffer, saturating counters, and finite
+parser state.  Diagnostic lines are at
+most 256 bytes.
+.SH SECURITY
+Input is untrusted opaque data.  The command opens no input path, executes no
+input, reads no configuration, and never interpolates input bytes into
+diagnostics.  It makes no network request, persists no state, emits no
+telemetry, and starts no service.  A successful audit establishes only the
+documented lexical and structural checks; it is not a general safety verdict.
+.SH NON-GOALS
+The utility does not infer dialects, provide broad RFC 4180 compatibility,
+accept multiline fields, configurable or multi-byte delimiters, path operands,
+compression, headers, schemas, type inference, Unicode normalization, encoding
+conversion, repair, or record deletion.  JSON and JSONL are not supported.
+Random access, recursive discovery, parallel parsing, installation, packaging,
+and publication are also outside
+this slice.  It is a source preview and is not installed by
+.BR make\ install .
+.SH AUTHORITATIVE CONTRACT
+See
+.B docs/sniffcopy-first-slice-contract.md
+in the source tree.

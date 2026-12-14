@@ -13,9 +13,22 @@ standard-library-only Rust.
 | [openunlink](docs/openunlink.md) | Find zero-link files held open by one process | C preview |
 | [treehash](docs/treehash-first-slice-contract.md) | Compute deterministic SHA-256 Merkle hashes and manifests | C preview |
 | [agentwatch](docs/agentwatch-first-slice-contract.md) | Inspect a named process and its descendants through procfs | C preview |
+| [sniffcopy](docs/sniffcopy.md) | Audit a single-line CSV/TSV stream while copying its bytes unchanged | C preview |
+| [termquote](docs/termquote.md) | Render raw agent logs as printable ASCII with preserved line feeds | C preview |
 | [jsoncarve](docs/jsoncarve-rust.md) | Recover exact strict JSON objects/arrays from noisy AI output | Rust preview, version 0.1.0 |
 | [pqmeta](docs/pqmeta.md) | Inspect local Parquet physical schema and row-group metadata | Rust preview, version 0.1.0 |
 | [snslice](docs/snslice-rust.md) | Split CSV or NDJSON on complete record boundaries | Rust preview, version 0.1.0 |
+
+## Start with a consulting task
+
+- **Checking an export?** Use `sniffcopy` for single-line delimited records. For
+  CSV with quoted newlines, use Rust `snslice` to split at record boundaries.
+  Use `pqmeta` for Parquet metadata.
+- **Reviewing a model run?** Use `termquote` to display raw logs. Give the
+  original bytes to `jsoncarve` when extracting JSON. Escaping first changes the data.
+
+See [consulting examples](docs/consulting-workflows.md) and the
+[ranked Rust backlog](docs/rust-utilities-backlog.md) for proposed tools.
 
 ## Build the Rust consulting tools
 
@@ -92,6 +105,19 @@ CLI regressions, bounded-memory checks, formatting, Clippy and unsafe-code denia
 It needs no PyArrow installation. Some resource tests stream more than 1 GiB
 through a hash without retaining that output. Details and fixture provenance are in
 [TESTING.md](TESTING.md) and [Rust validation](docs/rust-utilities-validation.md).
+
+## C stream filters
+
+```sh
+make sniffcopy termquote
+printf 'id,amount\n1,12.50\n' | build/sniffcopy --csv
+printf 'agent\033[0m\n' | build/termquote
+make preview-check
+```
+
+Both are source previews in the full checkout. Neither ships inside the
+`sysdiff` archive or installs with `make install`. Read their manuals with
+`man -l man/sniffcopy.1` and `man -l man/termquote.1`.
 
 ## Existing C tools
 

@@ -1,5 +1,11 @@
 # Release Roadmap
 
+## Next consulting utilities
+
+See the [ranked backlog](docs/rust-utilities-backlog.md) for proposed tools,
+priority criteria and first acceptance cases. Start with reconciliation of
+exported control totals. The older release plan below is historical.
+
 ## Rust consulting previews
 
 Current source previews: jsoncarve, pqmeta and snslice. Their supported scopes and entry conditions for future expansions are in docs/rust-utilities-backlog.md. Keep the historical C roadmap below as context rather than a substitute for current owner direction.

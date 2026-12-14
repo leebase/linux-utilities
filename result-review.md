@@ -1,5 +1,12 @@
 # Result Review
 
+## C filter integration · 2026-12-14
+
+The preview gate exercises byte preservation, content diagnostics, terminal
+escaping and I/O failures. The Makefile adds an optional include and its
+integrity pins advance together. No packaged sysdiff or Rust source changes.
+See [verification](TESTING.md) for the scope of each check.
+
 ## Rust consulting utilities — 2026-11-02
 
 Imported byte-identical accepted Rust source and lockfiles for jsoncarve, pqmeta and snslice. Public documentation and portable test/build integration replace isolated candidate paths. Independent source reviews were completed before integration; final integration checks and publication are recorded in docs/rust-utilities-validation.md. Historical mission receipts are not relabeled by this source publication.
