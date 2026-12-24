@@ -182,6 +182,13 @@ static enum LineStatus read_line(FILE *file, char **out, size_t *out_len,
   size_t len = 0;
   size_t cap = 0;
 
+  /* A previous call can return LINE_OK for a final line with no trailing
+   * newline, leaving the stream at EOF. Avoid a subsequent fgetc on that
+   * already-EOF stream; the next call still reports LINE_EOF as before. */
+  if (feof(file)) {
+    return LINE_EOF;
+  }
+
   for (;;) {
     int ch = fgetc(file);
     if (ch == EOF) {
