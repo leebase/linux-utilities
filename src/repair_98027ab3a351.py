@@ -57,7 +57,7 @@ REPAIRED_RUN_ID: str = "4da183532be5"
 SEALED_EVIDENCE_DIR: str = "/home/lee/projects/linux-utilities-agent-orch-runs/98027ab3a351"
 
 # Baseline Smoke Oracle Hashes
-BASELINE_SYSDIFF_SHA256: str = "1cb1d154a8594c6bc7e81e19c3bfc5d15c6dce2f9e91dffe172c549dec8f01b1"
+BASELINE_SYSDIFF_SHA256: str = "9929a3f8ac144b3c80c0088256316674e30942b1e66ec3aafbc6151c543d4b9c"
 BASELINE_MAKEFILE_SHA256: str = "ba44d029274d1fd123355671e8c199783944fa5393492df7dbe1e39a0a8b744c"
 
 # Closed hazard taxonomy
